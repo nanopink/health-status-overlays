@@ -23,6 +23,7 @@ import net.runelite.api.events.StatChanged;
 import net.runelite.api.events.VarbitChanged;
 import net.runelite.api.gameval.SpotanimID;
 import net.runelite.api.gameval.VarPlayerID;
+import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
@@ -60,6 +61,9 @@ public class HealthStatusOverlaysPlugin extends Plugin
 	private Client client;
 
 	@Inject
+	private ClientThread clientThread;
+
+	@Inject
 	private OverlayManager overlayManager;
 
 	@Inject
@@ -95,9 +99,12 @@ public class HealthStatusOverlaysPlugin extends Plugin
 		activeImmobilizationGraphics.clear();
 		long nowNanos = System.nanoTime();
 		previewFeedbackStartedNanos = nowNanos;
-		recordGameTick(nowNanos);
 		overlayManager.add(overlay);
-		refreshStatus();
+		clientThread.invoke(() ->
+		{
+			recordGameTick(System.nanoTime());
+			refreshStatus();
+		});
 		log.debug("Health & Status Overlays started");
 	}
 
